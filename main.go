@@ -472,7 +472,7 @@ func main() {
 	for _, ip := range lanIPs() {
 		fmt.Printf("     http://%s:%d\n", ip, port)
 	}
-	fmt.Printf("\n  Puissance 4 sur les iPad : ajoutez /puissance4 à l'adresse\n")
+	fmt.Printf("\n  Puissance 4 en duo sur les iPad : ajoutez /puissance4?mode=duo à l'adresse\n")
 	fmt.Println("\n  Pour arrêter : fermez cette fenêtre.")
 	go func() { time.Sleep(600 * time.Millisecond); openBrowser(fmt.Sprintf("http://localhost:%d/prof", port)) }()
 	http.Serve(ln, mux)
