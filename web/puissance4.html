@@ -142,7 +142,7 @@ h1{font-size:clamp(26px,4vw,40px);margin:4px 0 4px;display:flex;align-items:cent
   <h1><span class="logo"><i></i><i></i><i></i><i></i></span>Puissance 4 à questions</h1>
   <p class="sub">Une bonne réponse permet de poser son pion sur la case de son choix. Le premier qui aligne 4 pions gagne.</p>
 
-  <div class="card big" style="margin-bottom:16px">
+  <div class="card big" id="modecard" style="margin-bottom:16px">
     <h2>Mode de jeu</h2>
     <div class="seg" id="mode">
       <button data-v="classe">Classe entière<small>vidéoprojeté, deux équipes</small></button>
@@ -163,7 +163,7 @@ h1{font-size:clamp(26px,4vw,40px);margin:4px 0 4px;display:flex;align-items:cent
       <div class="row"><label>Chapitres</label><div class="seg" id="chaps"></div></div>
       <div class="row"><label>Types</label><div class="seg" id="types"></div></div>
     </div>
-    <div class="card">
+    <div class="card" id="corrcard">
       <h2>Correction</h2>
       <div class="seg" id="corr">
         <button data-v="auto">Automatique</button>
@@ -537,8 +537,10 @@ const S = Object.assign({ mode: 'classe', names: ['Équipe rouge', 'Équipe jaun
 (() => { try {
   const p = new URLSearchParams(location.search), c = p.get('chap');
   if (c) S.chaps = c.split(/[,\s]+/).filter(Boolean);
-  if (p.get('mode') === 'duo') { S.mode = 'duo'; S.corr = 'auto'; if (S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; }
-  if (p.get('mode') === 'classe') { S.mode = 'classe'; S.corr = 'teacher'; if (S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; }
+  // Un mode imposé par l'adresse masque le choix du mode (duo : correction automatique, sans choix)
+  const hide = id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; };
+  if (p.get('mode') === 'duo') { S.mode = 'duo'; S.corr = 'auto'; if (S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; hide('modecard'); hide('corrcard'); }
+  if (p.get('mode') === 'classe') { S.mode = 'classe'; if (S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; hide('modecard'); }
 } catch (e) {} })();
 
 /* ---------- Réglages ---------- */
