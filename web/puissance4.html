@@ -533,6 +533,13 @@ const store = { get(k, d) { try { const v = localStorage.getItem('p4.' + k); ret
                 set(k, v) { try { localStorage.setItem('p4.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 let bank = store.get('bank', null) || DEFAULT_BANK;
 const S = Object.assign({ mode: 'classe', names: ['Équipe rouge', 'Équipe jaune'], lv: ['all', 'all'], chaps: [], types: Object.keys(QCore.TYPES), corr: 'teacher', timer: 0, size: '7x6' }, store.get('settings', {}));
+// Réglages passés dans l'adresse (liens Éléa) : ?chap=1 ou ?chap=1,2 et ?mode=duo
+(() => { try {
+  const p = new URLSearchParams(location.search), c = p.get('chap');
+  if (c) S.chaps = c.split(/[,\s]+/).filter(Boolean);
+  if (p.get('mode') === 'duo') { S.mode = 'duo'; S.corr = 'auto'; if (S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; }
+  if (p.get('mode') === 'classe') { S.mode = 'classe'; S.corr = 'teacher'; if (S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; }
+} catch (e) {} })();
 
 /* ---------- Réglages ---------- */
 function seg(id, opts, get, set, multi) {
