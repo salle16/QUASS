@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quass</title>
+<!--ICONS-->
+<style>/*SEASON_CSS*/</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;margin-bottom:12px;font-size:18px;gap:10px;min-height:44px}
+.top .pill{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border-radius:99px;padding:6px 14px;backdrop-filter:blur(6px)}
+.top .pill:empty{display:none}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+.center h1{font-size:clamp(28px,5vw,44px);margin:0 0 10px;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.center p{font-size:20px;opacity:.95;margin:6px 0}
+.logo{width:88px;height:88px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.25);margin-bottom:14px}
+#joinbox{width:min(520px,100%);display:flex;flex-direction:column;gap:14px;color:var(--ink);text-align:center}
+#joinbox input{font:inherit;font-size:24px;font-weight:700;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--chip);background:var(--chip);outline:none}
+#joinbox #code{letter-spacing:.3em}
+#joinbox input:focus{border-color:var(--accent);background:#fff}
+#joinbox .lbl{font-weight:700;color:var(--muted);font-size:15px;margin-top:2px}
+#faces{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+#faces button{border:0;background:none;border-radius:50%;padding:0;aspect-ratio:1;transition:transform .12s;box-shadow:0 0 0 3px transparent}
+#faces button svg{width:100%;height:100%;display:block;border-radius:50%}
+#avname{font-weight:800;color:var(--accent);min-height:1.3em;margin-top:-4px}
+#faces button.on{transform:scale(1.15);box-shadow:0 0 0 4px var(--accent),0 4px 10px rgba(0,0,0,.25)}
+.bigav{width:140px;height:140px}
+.bigav svg{width:100%;height:100%;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.top .av{font-size:22px}
+#go{font-size:24px;font-weight:800;padding:16px;border-radius:14px;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+#go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#err{color:#b91c1c;font-weight:700;min-height:1.4em}
+.bigav{font-size:96px;line-height:1;margin-bottom:8px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#tbar{height:10px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden;margin-bottom:12px}
+#tbar i{display:block;height:100%;background:#fff;width:100%;border-radius:5px}
+#sent{margin-top:14px;text-align:center;font-weight:800;color:#fff;font-size:22px}
+.big{font-size:72px;line-height:1}
+.res{border-radius:24px;padding:30px 24px;width:min(520px,100%);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.res.ok{background:var(--qv)}.res.ko{background:var(--qf)}.res.none{background:#5b6475}
+.res{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.res h2{margin:0 0 6px;font-size:36px}
+.pts{display:inline-block;margin-top:12px;background:rgba(0,0,0,.22);border-radius:10px;padding:8px 16px;font-weight:800;font-size:22px}
+</style>
+<style>/*CORE_CSS*/</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="pill" id="me"></span><span class="pill" id="score"></span></div>
+
+  <div id="join" class="center">
+    <img class="logo" src="/*ICONSVG*/" alt=""><h1>Quass</h1>
+    <div id="joinbox" class="card">
+      <input id="code" class="hidden" inputmode="numeric" maxlength="4" placeholder="Code de la partie" autocomplete="off">
+      <input id="name" maxlength="20" placeholder="Ton prénom" autocomplete="off">
+      <div class="lbl">Choisis ton avatar</div>
+      <div id="faces"></div><div id="avname"></div>
+      <button id="go">C'est parti !</button><div id="err"></div>
+    </div>
+  </div>
+
+  <div id="wait" class="center hidden"><div class="bigav" id="wav"></div><h1>Tu es inscrit !</h1><p>Vérifie que ton avatar s'affiche au tableau.</p><p>Le quiz va bientôt commencer.</p></div>
+
+  <div id="gone" class="center hidden"><div class="big">👋</div><h1>Tu as été retiré de la partie</h1><p>Demande à ton professeur si tu peux revenir.</p><button id="again" style="margin-top:18px;border:0;border-radius:14px;background:#fff;color:var(--accent);font-weight:800;font-size:20px;padding:12px 22px">Revenir à l'accueil</button></div>
+
+  <div id="question" class="hidden">
+    <div id="tbar"><i></i></div>
+    <div class="card" id="qbox"></div>
+    <div id="sent" class="hidden">Réponse envoyée, regarde le tableau</div>
+  </div>
+
+  <div id="result" class="center hidden"></div>
+</div>
+<script>/*SEASON_JS*/</script>
+<script>/*AVATARS_JS*/</script>
+<script>/*CORE_JS*/</script>
+<script>
+const $ = s => document.querySelector(s);
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+let face = Avatars.random();
+Season.decorate(document.body);
+function drawFaces() { $('#faces').innerHTML = Avatars.ids.map(f => `<button class="${f === face ? 'on' : ''}" data-f="${f}" title="${Avatars.name(f)}">${Avatars.svg(f)}</button>`).join(''); $('#avname').textContent = Avatars.name(face); }
+drawFaces();
+$('#faces').onclick = e => { const b = e.target.closest('button'); if (b) { face = b.dataset.f; drawFaces(); } };
+$('#again').onclick = () => screen('#join');
+let me = null, es = null, curN = -1, barTimer = null, lastConf = -1;
+let ROOM = '', ONLINE = false;
+const api = u => u + (u.includes('?') ? '&' : '?') + 'room=' + encodeURIComponent(ROOM);
+const post = (u, d) => fetch(api(u), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(r => r.json());
+function screen(id) { ['#join', '#wait', '#gone', '#question', '#result'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+
+async function join(name, id) {
+  try {
+    $('#err').textContent = '';
+    if (ONLINE && !id) { ROOM = $('#code').value.replace(/\D/g, ''); if (ROOM.length !== 4) { $('#err').textContent = 'Tape le code à 4 chiffres affiché au tableau.'; return; } }
+    const r = await post('/api/join', { name, id, avatar: face });
+    if (r.error === 'room') { if (id) { ls.del('quiz.id'); screen('#join'); return; } $('#err').textContent = 'Ce code ne correspond à aucune partie. Vérifie le code au tableau.'; return; }
+    if (r.error) { if (id) { ls.del('quiz.id'); screen('#join'); return; } $('#err').textContent = r.error; return; }
+    me = r; ls.set('quiz.id', r.id); ls.set('quiz.room', ROOM); face = r.avatar || face;
+    $('#me').innerHTML = `<span class="av">${Avatars.html(face)}</span>`; $('#me').append(r.name); $('#wav').innerHTML = Avatars.html(face);
+    screen('#wait'); connect();
+  } catch (e) { $('#err').textContent = ONLINE ? 'Connexion impossible. Vérifie que l\'iPad a accès à internet.' : 'Connexion impossible. Vérifie le Wi-Fi.'; }
+}
+$('#go').onclick = () => join($('#name').value, null);
+$('#name').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+
+function connect() {
+  if (es) es.close();
+  es = new EventSource(api('/api/events?role=player&id=' + encodeURIComponent(me.id)));
+  es.onerror = () => {
+    if (es.readyState !== 2 || !me) return;
+    setTimeout(async () => {
+      let gone = false;
+      try { gone = (await (await fetch(api('/api/check'))).json()).error === 'room'; } catch (e) {}
+      if (!gone) { if (me) connect(); return; }
+      me = null; ls.del('quiz.id'); $('#me').textContent = ''; $('#err').textContent = 'Cette partie est terminée. Tape le nouveau code affiché au tableau.'; screen('#join');
+    }, 2000);
+  };
+  es.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'kicked' && (m.data === me.id || m.data === '*')) { es.close(); ls.del('quiz.id'); me = null; $('#me').textContent = ''; $('#score').textContent = ''; screen(m.data === '*' ? '#join' : '#gone'); return; }
+    if (m.type === 'state') onState(m.data);
+  };
+}
+function onState(st) {
+  if (st.phase === 'lobby') { curN = -1; $('#score').textContent = ''; screen('#wait'); return; }
+  if (st.phase === 'question') {
+    if (st.n === curN) return;
+    curN = st.n; screen('#question'); $('#sent').classList.add('hidden');
+    const q = st.q, images = {};
+    if (q.img) images[q.schema] = q.img;
+    QCore.render($('#qbox'), q, { images, mode: 'auto', choices: st.choices, onAnswer: ans => {
+      $('#sent').classList.remove('hidden');
+      post('/api/answer', { id: me.id, n: st.n, ans }).catch(() => { $('#sent').textContent = 'Envoi impossible, vérifie la connexion'; });
+    } });
+    const end = Date.now() + st.remaining, bar = $('#tbar i');
+    clearInterval(barTimer);
+    barTimer = setInterval(() => { const f = Math.max(0, (end - Date.now()) / st.remaining); bar.style.width = (f * 100) + '%'; if (f <= 0) { clearInterval(barTimer); $('#qbox').querySelectorAll('input,button').forEach(x => x.disabled = true); } }, 200);
+    return;
+  }
+  clearInterval(barTimer);
+  const r = st.results && st.results[me.id];
+  if (!r) { screen('#wait'); return; }
+  $('#score').textContent = r.total + ' pts';
+  const box = $('#result'); screen('#result');
+  if (st.phase === 'reveal') {
+    const cls = r.ok ? 'ok' : (r.answered ? 'ko' : 'none');
+    const title = r.ok ? 'Bonne réponse !' : (r.answered ? 'Raté…' : 'Pas de réponse');
+    box.innerHTML = `<div class="res ${cls}"><div class="big">${r.ok ? '✓' : '✗'}</div><h2>${title}</h2>` + (r.ok ? '' : `<p>Réponse : ${QCore.esc(st.answer)}</p>`) + `<div class="pts">+ ${r.pts} points</div><p style="margin-top:16px">Tu es ${r.rank}${r.rank === 1 ? 'er' : 'e'} sur ${st.nPlayers}</p></div>`;
+    if (r.ok && lastConf !== st.n) { lastConf = st.n; QCore.confetti(); }
+  } else if (st.phase === 'final') {
+    if (r.rank <= 3) QCore.confetti(220, 3500);
+    box.innerHTML = `<div class="big">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : '🎉'}</div><h1>${r.rank}${r.rank === 1 ? 'er' : 'e'} sur ${st.nPlayers}</h1><p>${r.total} points · ${r.nOk} bonne${r.nOk > 1 ? 's' : ''} réponse${r.nOk > 1 ? 's' : ''} sur ${st.total}</p>`;
+  }
+}
+fetch('/api/info').then(r => r.json()).then(info => {
+  ONLINE = !!info.online;
+  if (!ONLINE) { const saved = ls.get('quiz.id'); if (saved) join('', saved); return; }
+  $('#code').classList.remove('hidden');
+  const c = new URLSearchParams(location.search).get('c');
+  if (c) { $('#code').value = c; if (c !== ls.get('quiz.room')) ls.del('quiz.id'); }
+  const saved = ls.get('quiz.id'), room = ls.get('quiz.room');
+  if (saved && room) { ROOM = room; $('#code').value = room; join('', saved); }
+}).catch(() => {});
+</script>
+</body>
+</html>

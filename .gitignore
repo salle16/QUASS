@@ -1,0 +1,6 @@
+*.exe
+*.zip
+/quass
+/out/
+node_modules/
+.DS_Store

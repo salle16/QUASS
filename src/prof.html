@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quass – écran professeur</title>
+<!--ICONS-->
+<style>/*SEASON_CSS*/</style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:18px 22px 30px}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+header{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:18px}
+header .logo{width:46px;height:46px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+header h1{font-size:34px;margin:0;font-weight:800;letter-spacing:-.01em}
+header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--glass);color:#fff;border:0;border-radius:99px;padding:8px 16px;font-weight:700;font-size:15px;backdrop-filter:blur(6px)}
+button.pill:hover{background:rgba(255,255,255,.24)}
+.pill.locked{background:#fff;color:#b91c1c}
+/* lobby */
+.top{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.join{display:flex;gap:26px;align-items:center}
+#qr{flex:none;width:210px;height:210px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 0 0 3px var(--chip) inset}
+#qr svg{width:100%;height:100%}
+.join .hint{color:var(--muted);font-size:18px;margin-bottom:8px}
+.join .url{font-size:clamp(28px,3.2vw,46px);font-weight:800;word-break:break-all;color:var(--accent)}
+#otherips{color:var(--muted);font-size:14px;margin-top:10px}
+#otherips .code{display:inline-block;font-size:clamp(34px,4vw,56px);letter-spacing:.12em;color:var(--ink);background:var(--chip);border-radius:14px;padding:2px 16px;margin-left:6px;vertical-align:middle}
+#otherips:has(.code){font-size:20px;font-weight:700;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.row label{min-width:120px;color:var(--muted);font-weight:700;font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:0;background:var(--chip);border-radius:10px;padding:8px 12px;font-weight:650;color:var(--ink);font-size:15px}
+.seg button.on{background:var(--accent);color:#fff}
+.go{width:100%;padding:18px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:24px;font-weight:800;margin-top:8px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.go:disabled{opacity:.45}
+.small{font-size:14px;color:var(--muted)}
+.small button{border:0;background:none;color:var(--accent);font-weight:700;padding:0;text-decoration:underline;font-size:14px}
+.players{margin-top:20px}
+.players h2{color:#fff;margin:0 0 12px;font-size:22px;display:flex;align-items:center;gap:12px}
+.plist{display:flex;flex-wrap:wrap;gap:10px}
+.chipP{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:6px 8px 6px 10px;font-weight:750;font-size:19px;box-shadow:0 4px 10px rgba(0,0,0,.12);animation:popin .35s cubic-bezier(.3,1.6,.5,1)}
+.chipP .av{font-size:26px}
+.chipP button{border:0;background:var(--chip);color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:16px;font-weight:800;line-height:1}
+.chipP button:hover{background:#fee2e2;color:#b91c1c}
+@keyframes popin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* question */
+.bar{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:14px}
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:900;color:#fff}
+#qbox{font-size:clamp(20px,2.3vw,30px)}
+#qbox .qc-text{font-size:1.2em}
+#qbox .qc-choice{min-height:104px}
+#qbox .qc-stage{--mh:54vh}
+#qbox .qc-fig img{--mh:40vh}
+.cnt{margin-left:auto;background:rgba(0,0,0,.22);border-radius:10px;padding:4px 12px;font-weight:800}
+#stats{margin-top:14px;font-size:22px;font-weight:700;color:#fff}
+.controls{display:flex;gap:12px;justify-content:flex-end;margin-top:16px}
+.controls button{padding:14px 26px;border:0;border-radius:14px;font-size:20px;font-weight:800;background:#fff;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.controls button.main{background:var(--accent);color:#fff}
+/* classement */
+.bt{color:#fff;text-align:center;font-size:42px;margin:6px 0 22px;font-weight:800}
+.lb{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.lb div{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:12px 22px;font-size:26px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.lb .rk{color:var(--muted);min-width:1.6em}.lb .sc{margin-left:auto;color:var(--accent)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:10px 0 30px}
+.podium div{width:230px;background:#fff;border-radius:18px 18px 0 0;text-align:center;padding:14px 10px;font-weight:800;font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.podium .av{font-size:54px;width:1.4em;height:1.4em;display:block;margin:0 auto 4px}
+.podium small{display:block;font-size:18px;color:var(--muted);margin-top:4px}
+.podium .p1{height:300px;background:#fff7d1}.podium .p2{height:240px}.podium .p3{height:200px;background:#fbe7d6}
+.medal{font-size:30px}
+/* panneau élèves */
+#panel{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20}
+#panel .card{width:min(900px,92vw);max-height:80vh;overflow:auto}
+#panel h3{margin:0 0 14px;font-size:22px;display:flex;align-items:center;gap:12px}
+#panel .plist .chipP{box-shadow:0 0 0 2px var(--chip) inset}
+</style>
+<style>/*CORE_CSS*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="/*ICONSVG*/" alt="">
+    <h1>Quass</h1>
+    <span class="season-badge" id="season"></span>
+    <div class="right">
+      <button class="pill hidden" id="pbtn"></button>
+      <button class="pill" id="lockbtn"></button>
+    </div>
+  </header>
+
+  <section id="lobby">
+    <div class="top">
+      <div class="card join">
+        <div id="qr"></div>
+        <div>
+          <div class="hint">Sur l'iPad, scannez le QR code ou tapez dans Safari :</div>
+          <div class="url" id="url">…</div>
+          <div id="otherips"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row"><label>Chapitres</label><div class="seg" id="chaps"></div></div>
+        <div class="row"><label>Types</label><div class="seg" id="types"></div></div>
+        <div class="row"><label>Niveau</label><div class="seg" id="lv"></div></div>
+        <div class="row"><label>Questions</label><div class="seg" id="nbq"></div></div>
+        <div class="row"><label>Temps QCM</label><div class="seg" id="dur"></div></div>
+        <div class="small" style="margin:-4px 0 10px">QCM et vrai/faux : temps choisi ci-dessus · texte et classement : 30 s · curseur : 25 s · repère : 20 s.</div>
+        <button class="go" id="start">Lancer Quass</button>
+        <div class="small" id="avail" style="margin-top:8px"></div>
+        <div class="small" id="bankinfo" style="margin-top:4px"></div>
+      </div>
+    </div>
+    <div class="players"><h2 id="ptitle">En attente des élèves…</h2><div class="plist" id="plist"></div></div>
+    <input type="file" id="fx" accept=".xlsx" class="hidden"><input type="file" id="fi" accept="image/*" multiple class="hidden">
+  </section>
+
+  <section id="play" class="hidden">
+    <div class="bar">
+      <div class="ring"><svg width="86" height="86"><circle cx="43" cy="43" r="38" fill="rgba(0,0,0,.18)" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="arc" cx="43" cy="43" r="38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="0"/></svg><b id="timer">20</b></div>
+      <span class="pill" id="qnum"></span>
+      <span class="pill" id="count" style="margin-left:auto"></span>
+    </div>
+    <div class="card" id="qbox"></div>
+    <div id="stats"></div>
+    <div class="controls" id="controls"></div>
+  </section>
+
+  <section id="board" class="hidden">
+    <div class="bt" id="btitle">Classement</div>
+    <div id="podium" class="podium hidden"></div>
+    <div class="lb" id="lb"></div>
+    <div class="controls" id="controls2" style="justify-content:center;margin-top:24px"></div>
+  </section>
+</div>
+
+<div id="panel" class="hidden"><div class="card"><h3><span id="panelTitle"></span><span style="margin-left:auto"></span><button class="pill" id="lockbtn2" style="background:var(--chip);color:var(--ink)"></button><button class="pill" id="closeP" style="background:var(--ink)">Fermer</button></h3><div class="plist" id="plist2"></div></div></div>
+
+<script>/*XLSX*/</script>
+<script>/*QRCODE*/</script>
+<script>/*SEASON_JS*/</script>
+<script>/*AVATARS_JS*/</script>
+<script>/*CORE_JS*/</script>
+<script>
+const DEFAULT_BANK = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = QCore.esc;
+const store = { get(k, d) { try { const v = localStorage.getItem('quass.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('quass.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+let bank = store.get('bank', null) || DEFAULT_BANK;
+const S = Object.assign({ chaps: [], types: Object.keys(QCore.TYPES), lv: 'all', nbq: 10, dur: 20 }, store.get('settings', {}));
+if (![15, 20].includes(S.dur)) S.dur = 20;
+S.types = S.types.filter(t => QCore.TYPES[t]); if (!S.types.length) S.types = Object.keys(QCore.TYPES);
+let players = [], locked = false;
+const scores = {}, history = [];
+let G = null, tick = null;
+let ROOM = '', TOKEN = '';
+const api = u => u + (u.includes('?') ? '&' : '?') + 'room=' + encodeURIComponent(ROOM) + '&token=' + encodeURIComponent(TOKEN);
+const post = (u, d) => fetch(api(u), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(r => r.json()).catch(() => null);
+const pub = st => post('/api/state', st);
+$('#season').textContent = Season.emoji + ' ' + Season.name;
+Season.decorate(document.body);
+
+/* ---------- connexion ---------- */
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+let es = null;
+function showJoin(u, text) {
+  $('#url').textContent = text;
+  const qr = qrcode(0, 'M'); qr.addData(u); qr.make(); $('#qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+}
+async function newRoom() {
+  const r = await (await fetch('/api/room', { method: 'POST' })).json();
+  ROOM = r.room; TOKEN = r.token; ss.set('quass.room', ROOM); ss.set('quass.token', TOKEN);
+}
+async function setup() {
+  const info = await (await fetch('/api/info')).json();
+  if (info.online) {
+    ROOM = ss.get('quass.room') || ''; TOKEN = ss.get('quass.token') || '';
+    if (!ROOM) await newRoom();
+    $('.join .hint').textContent = "Sur l'iPad, scannez le QR code, ou tapez l'adresse dans Safari puis le code :";
+    showJoin(`${location.origin}/?c=${ROOM}`, location.host);
+    $('#otherips').innerHTML = `Code de la partie : <b class="code">${ROOM}</b>`;
+  } else {
+    const ips = info.ips.length ? info.ips : [location.hostname];
+    const u = `http://${ips[0]}${info.port == 80 ? '' : ':' + info.port}`;
+    showJoin(u, u.replace('http://', ''));
+    if (ips.length > 1) $('#otherips').textContent = 'Si ça ne marche pas, essayez : ' + ips.slice(1).map(i => `${i}:${info.port}`).join(' · ');
+  }
+  listen(info.online);
+}
+function listen(isOnline) {
+  if (es) es.close();
+  es = new EventSource(api('/api/events?role=host'));
+  es.onerror = () => {
+    if (es.readyState !== 2) return; // reconnexion automatique en cours
+    setTimeout(async () => {
+      let gone = false;
+      try { gone = (await (await fetch(api('/api/check'))).json()).error === 'room'; } catch (e) {}
+      if (gone) { await newRoom(); setup(); } else listen(isOnline);
+    }, 2000);
+  };
+  es.onmessage = onHostEvent;
+}
+setup();
+function onHostEvent(e) {
+  const m = JSON.parse(e.data);
+  if (m.type === 'players') { players = m.data; players.forEach(p => scores[p.id] ??= 0); drawPlayers(); if (G && G.phase === 'question') updateCount(); }
+  if (m.type === 'lock') { locked = !!m.data; drawLock(); }
+  if (m.type === 'answer') onAnswer(m.data);
+};
+function chip(p) {
+  const d = document.createElement('div'); d.className = 'chipP';
+  d.innerHTML = `<span class="av">${Avatars.html(p.avatar)}</span><span>${esc(p.name)}</span>`;
+  const x = document.createElement('button'); x.title = 'Retirer ' + p.name; x.textContent = '×';
+  x.onclick = () => post('/api/kick', { id: p.id });
+  d.appendChild(x); return d;
+}
+function drawPlayers() {
+  const n = players.length;
+  $('#ptitle').innerHTML = n ? `${n} élève${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''} <span class="small" style="color:rgba(255,255,255,.8)">· la croix retire un pseudo</span>` : 'En attente des élèves…';
+  [$('#plist'), $('#plist2')].forEach(l => { l.innerHTML = ''; players.forEach(p => l.appendChild(chip(p))); });
+  $('#pbtn').textContent = `👥 ${n} élève${n > 1 ? 's' : ''}`;
+  $('#panelTitle').textContent = `${n} élève${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}`;
+  checkStart();
+}
+function drawLock() {
+  [$('#lockbtn'), $('#lockbtn2')].forEach(b => { b.textContent = locked ? '🔒 Inscriptions fermées' : '🔓 Inscriptions ouvertes'; b.title = locked ? 'Cliquer pour rouvrir' : 'Cliquer pour bloquer les nouvelles inscriptions'; });
+  $('#lockbtn').classList.toggle('locked', locked);
+}
+$('#lockbtn').onclick = $('#lockbtn2').onclick = () => post('/api/lock', { locked: !locked });
+$('#pbtn').onclick = () => $('#panel').classList.remove('hidden');
+$('#closeP').onclick = () => $('#panel').classList.add('hidden');
+drawLock();
+
+/* ---------- réglages ---------- */
+function seg(id, opts, get, set, multi) {
+  const el = $(id); el.innerHTML = '';
+  opts.forEach(([v, l]) => { const b = document.createElement('button'); b.dataset.v = v; b.textContent = l; b.onclick = () => { set(v); refresh(); }; el.appendChild(b); });
+  el._u = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', multi ? get().includes(b.dataset.v) : String(get()) === b.dataset.v));
+}
+const toggle = (a, v) => a.includes(v) ? (a.length > 1 ? a.filter(x => x !== v) : a) : [...a, v];
+function buildSetup() {
+  const chaps = [...new Set(bank.questions.map(q => String(q.chap)))].sort();
+  S.chaps = S.chaps.filter(c => chaps.includes(c)); if (!S.chaps.length) S.chaps = chaps.slice();
+  seg('#chaps', chaps.map(c => [c, 'Chap. ' + c]), () => S.chaps, v => S.chaps = toggle(S.chaps, v), true);
+  seg('#types', Object.entries(QCore.TYPES), () => S.types, v => S.types = toggle(S.types, v), true);
+  seg('#lv', [['1', '1 · essentiel'], ['2', '2'], ['all', 'Tous']], () => S.lv, v => S.lv = v);
+  seg('#nbq', [['5', '5'], ['10', '10'], ['15', '15'], ['20', '20'], ['999', 'Toutes']], () => S.nbq, v => S.nbq = +v);
+  seg('#dur', [['15', '15 s'], ['20', '20 s']], () => S.dur, v => S.dur = +v);
+  refresh();
+}
+const pool = () => bank.questions.filter(q => S.chaps.includes(String(q.chap)) && S.types.includes(q.type) && (S.lv === 'all' || String(q.niveau) === S.lv));
+function refresh() {
+  ['#chaps', '#types', '#lv', '#nbq', '#dur'].forEach(i => $(i)._u());
+  const n = pool().length;
+  $('#avail').textContent = `${n} questions disponibles avec ces réglages` + (S.nbq < 999 && n > S.nbq ? `, ${S.nbq} seront tirées au hasard.` : '.');
+  $('#bankinfo').innerHTML = `Banque : <b>${esc(bank.name || '')}</b> (${bank.questions.length} questions). <button id="ldx">Charger un autre fichier .xlsx</button> · <button id="ldi">Ajouter des images</button>` + (store.get('bank', null) ? ' · <button id="rst">Banque d\'origine</button>' : '');
+  $('#ldx').onclick = () => $('#fx').click(); $('#ldi').onclick = () => $('#fi').click();
+  if ($('#rst')) $('#rst').onclick = () => { try { localStorage.removeItem('quass.bank'); } catch (e) {} bank = DEFAULT_BANK; buildSetup(); };
+  store.set('settings', S); checkStart();
+}
+function checkStart() { $('#start').disabled = !players.length || !pool().length; }
+$('#fx').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const qs = await QCore.readXlsx(f); if (!qs.length) throw new Error('aucune question reconnue'); bank = { name: f.name.replace(/\.xlsx$/i, ''), questions: qs, images: Object.assign({}, bank.images) }; store.set('bank', bank); buildSetup(); }
+  catch (err) { $('#avail').textContent = 'Lecture impossible : ' + err.message; }
+  e.target.value = '';
+};
+$('#fi').onchange = async e => { for (const f of e.target.files) bank.images[f.name.replace(/\.[a-z]+$/i, '')] = await QCore.readImage(f); store.set('bank', bank); refresh(); e.target.value = ''; };
+
+/* ---------- partie ---------- */
+function show(id) { ['#lobby', '#play', '#board'].forEach(s => $(s).classList.toggle('hidden', s !== id)); $('#pbtn').classList.toggle('hidden', id === '#lobby'); }
+$('#start').onclick = () => {
+  const qs = QCore.shuffle(pool()).slice(0, S.nbq);
+  Object.keys(scores).forEach(k => scores[k] = 0); history.length = 0;
+  G = { qs, i: -1 };
+  nextQ();
+};
+function nextQ() {
+  G.i++;
+  if (G.i >= G.qs.length) return final();
+  const q = G.qs[G.i];
+  G.phase = 'question'; G.answers = {}; G.t0 = Date.now();
+  G.T = ((q.type === 'qcm' || q.type === 'vf') ? S.dur : QCore.DURATION[q.type]) * 1000;
+  show('#play');
+  $('#qnum').textContent = `Question ${G.i + 1} / ${G.qs.length}`;
+  G.ctl = QCore.render($('#qbox'), q, { images: bank.images, mode: 'teacher' });
+  G.choices = G.ctl.choices || null;
+  $('#stats').textContent = '';
+  $('#controls').innerHTML = ''; $('#controls').append(btn('Passer à la correction', 'main', reveal));
+  updateCount();
+  const pq = Object.assign({}, q); delete pq.answers; delete pq.zones; delete pq.wrong; delete pq.rem; delete pq.range;
+  if (q.schema && bank.images[q.schema]) pq.img = bank.images[q.schema];
+  pub({ phase: 'question', n: G.i, total: G.qs.length, q: pq, choices: G.choices, remaining: G.T });
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const ms = Math.max(0, G.T - (Date.now() - G.t0));
+    $('#timer').textContent = Math.ceil(ms / 1000);
+    $('#arc').style.strokeDashoffset = 238.8 * (1 - ms / G.T);
+    if (ms <= 0) reveal();
+  }, 100);
+}
+function btn(t, cls, fn) { const b = document.createElement('button'); b.textContent = t; b.className = cls || ''; b.onclick = fn; return b; }
+function updateCount() { const n = Object.keys(G.answers).length; $('#count').textContent = `✋ ${n} réponse${n > 1 ? 's' : ''} / ${players.length}`; }
+function onAnswer(a) {
+  if (!G || G.phase !== 'question' || a.n !== G.i || G.answers[a.id] || !players.find(p => p.id === a.id)) return;
+  const q = G.qs[G.i], t = Date.now() - G.t0, ok = QCore.check(q, a.ans);
+  const pts = ok ? Math.round(1000 - 500 * Math.min(1, t / G.T)) : 0;
+  G.answers[a.id] = { ok, pts, ans: a.ans };
+  scores[a.id] = (scores[a.id] || 0) + pts;
+  updateCount();
+  if (Object.keys(G.answers).length >= players.length) setTimeout(reveal, 400);
+}
+function ranking() { return players.map(p => ({ ...p, score: scores[p.id] || 0 })).sort((a, b) => b.score - a.score); }
+function reveal() {
+  if (G.phase !== 'question') return;
+  G.phase = 'reveal'; clearInterval(tick); $('#timer').textContent = '0'; $('#arc').style.strokeDashoffset = 238.8;
+  const q = G.qs[G.i];
+  history.push({ q, answers: G.answers });
+  G.ctl.reveal();
+  const vals = Object.values(G.answers), nOk = vals.filter(v => v.ok).length;
+  if (q.type === 'qcm' || q.type === 'vf') {
+    $('#qbox').querySelectorAll('.qc-choice').forEach(b => { const c = vals.filter(v => v.ans === b.dataset.val).length; const s = document.createElement('span'); s.className = 'cnt'; s.textContent = c; b.appendChild(s); });
+  }
+  if (q.type === 'repere' && G.ctl.addPins) G.ctl.addPins(vals.filter(v => v.ans).map(v => ({ x: v.ans.x, y: v.ans.y, ok: v.ok })));
+  if (q.type === 'curseur' && G.ctl.addMarks) G.ctl.addMarks(vals.filter(v => typeof v.ans === 'number').map(v => ({ v: v.ans, ok: v.ok })));
+  if (nOk) QCore.confetti(Math.min(220, 60 + nOk * 15));
+  $('#stats').textContent = `${nOk} bonne${nOk > 1 ? 's' : ''} réponse${nOk > 1 ? 's' : ''} sur ${players.length} élève${players.length > 1 ? 's' : ''}` + (['courte', 'trous', 'curseur'].includes(q.type) ? ` · Réponse attendue : ${QCore.answerText(q)}` : '');
+  const rk = ranking(), res = {};
+  rk.forEach((p, i) => { const a = G.answers[p.id]; res[p.id] = { ok: !!(a && a.ok), answered: !!a, pts: a ? a.pts : 0, total: p.score, rank: i + 1 }; });
+  pub({ phase: 'reveal', n: G.i, total: G.qs.length, answer: QCore.answerText(q), results: res, nPlayers: rk.length });
+  $('#controls').innerHTML = '';
+  $('#controls').append(btn('Classement', '', board), btn(G.i + 1 < G.qs.length ? 'Question suivante' : 'Résultats finaux', 'main', nextQ));
+}
+const lbRow = (p, i) => `<div><span class="rk">${i + 1}</span><span class="av">${Avatars.html(p.avatar)}</span><span>${esc(p.name)}</span><span class="sc">${p.score}</span></div>`;
+function board() {
+  show('#board'); $('#btitle').textContent = 'Classement'; $('#podium').classList.add('hidden');
+  $('#lb').innerHTML = ranking().slice(0, 5).map(lbRow).join('');
+  $('#controls2').innerHTML = ''; $('#controls2').append(btn(G.i + 1 < G.qs.length ? 'Question suivante' : 'Résultats finaux', 'main', nextQ));
+}
+function final() {
+  clearInterval(tick); G.phase = 'final';
+  show('#board'); $('#btitle').textContent = 'Podium';
+  const rk = ranking(), pod = $('#podium'); pod.classList.remove('hidden');
+  pod.innerHTML = [1, 0, 2].map(i => rk[i] ? `<div class="p${i + 1}"><span class="medal">${['🥇', '🥈', '🥉'][i]}</span><span class="av">${Avatars.html(rk[i].avatar)}</span>${esc(rk[i].name)}<small>${rk[i].score} pts</small></div>` : '').join('');
+  $('#lb').innerHTML = rk.slice(3).map((p, i) => lbRow(p, i + 3)).join('');
+  const res = {}; rk.forEach((p, i) => res[p.id] = { total: p.score, rank: i + 1, nOk: history.filter(h => h.answers[p.id]?.ok).length });
+  QCore.confetti(260, 3500); setTimeout(() => QCore.confetti(200, 3000), 1200);
+  pub({ phase: 'final', total: G.qs.length, results: res, nPlayers: rk.length });
+  $('#controls2').innerHTML = '';
+  $('#controls2').append(btn('Télécharger les résultats (tableur)', '', csv), btn('Nouvelle partie', 'main', () => { show('#lobby'); pub({ phase: 'lobby' }); }));
+}
+function csv() {
+  const rk = ranking();
+  const head = ['Élève', 'Score', 'Bonnes réponses', ...history.map((h, i) => `Q${i + 1} (ch.${h.q.chap}) ${h.q.q}`)];
+  const rows = rk.map(p => [p.name, p.score, history.filter(h => h.answers[p.id]?.ok).length, ...history.map(h => h.answers[p.id] ? (h.answers[p.id].ok ? 'juste' : 'faux') : 'sans réponse')]);
+  const txt = '﻿' + [head, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' }));
+  a.download = `resultats_quass_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
+buildSetup();
+pub({ phase: 'lobby' });
+</script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Puissance 4 à questions</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1d2433;--muted:#5b6475;--chip:#eef1f6;--line:#dde2ea;--board:#1f4fb4;--hole:#e9eef8;--t0:#e21b3c;--t1:#f2b705}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+/* ---- Réglages ---- */
+#setup{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:clamp(26px,4vw,40px);margin:4px 0 4px;display:flex;align-items:center;gap:12px}
+.logo{display:inline-grid;grid-template-columns:repeat(2,16px);gap:4px}.logo i{width:16px;height:16px;border-radius:50%;background:var(--t0)}.logo i:nth-child(2),.logo i:nth-child(3){background:var(--t1)}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(20,30,50,.08)}
+.card h2{font-size:17px;margin:0 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.chk{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;color:var(--ink)}
+.seg button.on,.chk.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.big .seg button{flex:1;padding:16px;font-size:18px}
+.big .seg button small{display:block;font-weight:500;font-size:13px;opacity:.75;margin-top:2px}
+.team{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.team .dot{width:34px;height:34px;border-radius:50%;flex:none}
+.team input{flex:1;font:inherit;font-weight:600;padding:10px 12px;border:2px solid var(--line);border-radius:12px;min-width:0}
+.team .seg button{padding:8px 10px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.row label{min-width:120px;color:var(--muted);font-weight:600}
+.go{display:block;width:100%;margin-top:18px;padding:18px;border:0;border-radius:16px;background:#16a34a;color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 0 #11823b}
+.count{color:var(--muted);text-align:center;margin-top:8px}
+.bank{margin-top:16px;font-size:14px;color:var(--muted)}
+.bank button{border:0;background:none;color:#1368ce;font-weight:600;padding:0;text-decoration:underline}
+/* ---- Jeu ---- */
+#game{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;padding:14px;max-width:1600px;margin:0 auto}
+#left{display:flex;flex-direction:column;gap:12px;min-height:0}
+.score{display:flex;gap:10px}
+.pl{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 14px;border:3px solid transparent;font-weight:700;transition:.2s}
+.pl .dot{width:26px;height:26px;border-radius:50%}
+.pl .w{margin-left:auto;font-size:14px;color:var(--muted)}
+.pl.active{border-color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#boardwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#board{display:grid;gap:min(1.2vw,10px);padding:min(1.6vw,14px);background:var(--board);border-radius:22px;box-shadow:0 8px 0 #163a85;aspect-ratio:var(--ar);width:min(100%, calc((100vh - 140px) * var(--ar)));}
+.cell{border-radius:50%;background:var(--hole);border:0;padding:0;position:relative;box-shadow:inset 0 4px 0 rgba(0,0,0,.18)}
+.cell.p0,.cell.p1{box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}
+.cell.p0{background:var(--t0)}.cell.p1{background:var(--t1)}
+.cell.drop{animation:drop .35s cubic-bezier(.3,1.5,.6,1)}
+@keyframes drop{from{transform:scale(.2)}to{transform:scale(1)}}
+#board.placing .cell:not(.p0):not(.p1){cursor:pointer;animation:pulse 1.2s infinite}
+#board.placing .cell:not(.p0):not(.p1):hover{background:#fff}
+@keyframes pulse{50%{background:#fff}}
+.cell.win::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#fff;opacity:.85}
+#right{display:flex;flex-direction:column;gap:12px;min-height:0}
+#banner{background:var(--card);border-radius:16px;padding:14px 18px;font-weight:700;font-size:clamp(18px,2vw,24px);display:flex;align-items:center;gap:12px}
+#banner .dot{width:24px;height:24px;border-radius:50%;flex:none}
+#timer{margin-left:auto;font-variant-numeric:tabular-nums;font-size:1.1em;padding:4px 12px;border-radius:10px;background:var(--chip)}
+#timer.low{background:#fde2e6;color:#b4122f}
+#qcard{background:var(--card);border-radius:18px;padding:20px;overflow:auto;flex:1;min-height:0}
+#result{border-radius:14px;padding:14px 18px;font-weight:700;font-size:20px}
+#result.ok{background:#dcfce7;color:#166534}#result.ko{background:#fde2e6;color:#9f1239}
+#actions{display:flex;gap:10px;flex-wrap:wrap}
+#actions button{flex:1;min-width:140px;padding:14px;border:0;border-radius:14px;font-weight:700;font-size:18px;color:#fff;background:var(--ink)}
+#actions .good{background:#16a34a}#actions .bad{background:#e21b3c}#actions .soft{background:var(--chip);color:var(--ink)}
+#tools{display:flex;gap:8px;justify-content:flex-end}
+#tools button{border:0;background:var(--chip);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+#win{position:fixed;inset:0;background:rgba(15,20,35,.55);display:grid;place-items:center;z-index:20}
+#win .box{background:#fff;border-radius:24px;padding:32px 40px;text-align:center;max-width:90vw}
+#win h2{font-size:clamp(28px,5vw,48px);margin:0 0 8px}
+#win button{margin:16px 6px 0;padding:14px 22px;border:0;border-radius:14px;font-size:18px;font-weight:700;background:var(--ink);color:#fff}
+#win button.soft{background:var(--chip);color:var(--ink)}
+@media (max-width:900px), (orientation:portrait){
+  #game{grid-template-columns:1fr;height:auto;min-height:100%}
+  #board{width:min(100%,560px)}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+<style>/*CORE_CSS*/</style>
+</head>
+<body>
+
+<section id="setup">
+  <h1><span class="logo"><i></i><i></i><i></i><i></i></span>Puissance 4 à questions</h1>
+  <p class="sub">Une bonne réponse permet de poser son pion sur la case de son choix. Le premier qui aligne 4 pions gagne.</p>
+
+  <div class="card big" style="margin-bottom:16px">
+    <h2>Mode de jeu</h2>
+    <div class="seg" id="mode">
+      <button data-v="classe">Classe entière<small>vidéoprojeté, deux équipes</small></button>
+      <button data-v="duo">Duo sur iPad<small>deux élèves, même iPad</small></button>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Équipes</h2>
+      <div class="team"><span class="dot" style="background:var(--t0)"></span><input id="n0" maxlength="24"></div>
+      <div class="row" style="margin:-4px 0 14px 44px"><span style="color:var(--muted);font-size:14px">Niveau</span><div class="seg" id="lv0"></div></div>
+      <div class="team"><span class="dot" style="background:var(--t1)"></span><input id="n1" maxlength="24"></div>
+      <div class="row" style="margin:-4px 0 0 44px"><span style="color:var(--muted);font-size:14px">Niveau</span><div class="seg" id="lv1"></div></div>
+    </div>
+    <div class="card">
+      <h2>Questions</h2>
+      <div class="row"><label>Chapitres</label><div class="seg" id="chaps"></div></div>
+      <div class="row"><label>Types</label><div class="seg" id="types"></div></div>
+    </div>
+    <div class="card">
+      <h2>Correction</h2>
+      <div class="seg" id="corr">
+        <button data-v="auto">Automatique</button>
+        <button data-v="teacher">Par l'enseignant</button>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin:10px 0 0" id="corrhelp"></p>
+    </div>
+    <div class="card">
+      <h2>Partie</h2>
+      <div class="row"><label>Chronomètre</label><div class="seg" id="timerset"></div></div>
+      <div class="row"><label>Grille</label><div class="seg" id="sizeset"></div></div>
+    </div>
+  </div>
+  <button class="go" id="start">Jouer</button>
+  <div class="count" id="count"></div>
+  <div class="bank" id="bankinfo"></div>
+  <input type="file" id="fx" accept=".xlsx" class="hidden">
+  <input type="file" id="fi" accept="image/*" multiple class="hidden">
+</section>
+
+<section id="game" class="hidden">
+  <div id="left">
+    <div class="score"><div class="pl" id="pl0"><span class="dot" style="background:var(--t0)"></span><span class="nm"></span><span class="w"></span></div><div class="pl" id="pl1"><span class="dot" style="background:var(--t1)"></span><span class="nm"></span><span class="w"></span></div></div>
+    <div id="boardwrap"><div id="board"></div></div>
+  </div>
+  <div id="right">
+    <div id="banner"><span class="dot"></span><span id="bantext"></span><span id="timer" class="hidden"></span></div>
+    <div id="qcard"></div>
+    <div id="result" class="hidden"></div>
+    <div id="actions"></div>
+    <div id="tools"><button id="skip">Changer de question</button><button id="quit">Réglages</button></div>
+  </div>
+</section>
+
+<div id="win" class="hidden"><div class="box"><h2 id="wintitle"></h2><p id="wintext" style="color:var(--muted);font-size:18px;margin:0"></p><button id="again">Rejouer</button><button class="soft" id="back">Réglages</button></div></div>
+
+<script>/*XLSX*/</script>
+<script>/*CORE_JS*/</script>
+<script>
+const DEFAULT_BANK = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const store = { get(k, d) { try { const v = localStorage.getItem('p4.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('p4.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+let bank = store.get('bank', null) || DEFAULT_BANK;
+const S = Object.assign({ mode: 'classe', names: ['Équipe rouge', 'Équipe jaune'], lv: ['all', 'all'], chaps: [], types: Object.keys(QCore.TYPES), corr: 'teacher', timer: 0, size: '7x6' }, store.get('settings', {}));
+
+/* ---------- Réglages ---------- */
+function seg(id, opts, get, set, multi) {
+  const el = $(id); el.innerHTML = '';
+  opts.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.dataset.v = v; b.innerHTML = label;
+    b.onclick = () => { set(v); refresh(); };
+    el.appendChild(b);
+  });
+  el._upd = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', multi ? get().includes(b.dataset.v) : String(get()) === b.dataset.v));
+}
+const toggle = (arr, v) => arr.includes(v) ? (arr.length > 1 ? arr.filter(x => x !== v) : arr) : [...arr, v];
+function buildSetup() {
+  const chaps = [...new Set(bank.questions.map(q => String(q.chap)))].sort();
+  S.chaps = S.chaps.filter(c => chaps.includes(c)); if (!S.chaps.length) S.chaps = chaps.slice();
+  $('#mode').querySelectorAll('button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; S.corr = S.mode === 'duo' ? 'auto' : 'teacher'; if (S.mode === 'duo' && S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; if (S.mode === 'classe' && S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; refresh(); });
+  $('#mode')._upd = () => $('#mode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
+  seg('#chaps', chaps.map(c => [c, 'Chap. ' + c]), () => S.chaps, v => S.chaps = toggle(S.chaps, v), true);
+  seg('#types', Object.entries(QCore.TYPES), () => S.types, v => S.types = toggle(S.types, v), true);
+  [0, 1].forEach(i => seg('#lv' + i, [['1', '1 · essentiel'], ['2', '2'], ['all', 'Mélangé']], () => S.lv[i], v => S.lv[i] = v));
+  $('#corr').querySelectorAll('button').forEach(b => b.onclick = () => { S.corr = b.dataset.v; refresh(); });
+  $('#corr')._upd = () => $('#corr').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.corr));
+  seg('#timerset', [['0', 'Sans'], ['30', '30 s'], ['60', '60 s'], ['90', '90 s']], () => S.timer, v => S.timer = +v);
+  seg('#sizeset', [['7x6', '7 × 6'], ['6x5', '6 × 5 (plus court)'], ['5x5', '5 × 5']], () => S.size, v => S.size = v);
+  [0, 1].forEach(i => { const inp = $('#n' + i); inp.oninput = () => { S.names[i] = inp.value; store.set('settings', S); }; });
+  refresh();
+}
+function pool(level) {
+  return bank.questions.filter(q => S.chaps.includes(String(q.chap)) && S.types.includes(q.type) && (level === 'all' || String(q.niveau) === level));
+}
+function refresh() {
+  ['#mode', '#chaps', '#types', '#lv0', '#lv1', '#corr', '#timerset', '#sizeset'].forEach(id => $(id)._upd && $(id)._upd());
+  [0, 1].forEach(i => { if (document.activeElement !== $('#n' + i)) $('#n' + i).value = S.names[i]; });
+  $('#corrhelp').textContent = S.corr === 'auto'
+    ? "Les élèves répondent sur l'écran et la correction est immédiate."
+    : "La question s'affiche, la classe répond à l'oral, puis vous cliquez sur Juste ou Faux.";
+  const n0 = pool(S.lv[0]).length, n1 = pool(S.lv[1]).length;
+  $('#count').textContent = n0 === n1 ? `${n0} questions disponibles` : `${n0} questions pour ${S.names[0]}, ${n1} pour ${S.names[1]}`;
+  $('#start').disabled = !n0 || !n1; $('#start').style.opacity = (!n0 || !n1) ? .4 : 1;
+  const nb = bank.questions.length;
+  $('#bankinfo').innerHTML = `Banque : <b>${QCore.esc(bank.name || 'banque')}</b> (${nb} questions). <button id="ldx">Charger un autre fichier .xlsx</button> · <button id="ldi">Ajouter des images de schémas</button>` + (store.get('bank', null) ? ' · <button id="rst">Revenir à la banque d\'origine</button>' : '');
+  $('#ldx').onclick = () => $('#fx').click(); $('#ldi').onclick = () => $('#fi').click();
+  if ($('#rst')) $('#rst').onclick = () => { try { localStorage.removeItem('p4.bank'); } catch (e) {} bank = DEFAULT_BANK; buildSetup(); };
+  store.set('settings', S);
+}
+$('#fx').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const qs = await QCore.readXlsx(f);
+    if (!qs.length) throw new Error('aucune question reconnue');
+    bank = { name: f.name.replace(/\.xlsx$/i, ''), questions: qs, images: Object.assign({}, bank.images) };
+    const missing = [...new Set(qs.filter(q => q.type === 'repere' && !bank.images[q.schema]).map(q => q.schema))];
+    store.set('bank', bank) || alertBox('La banque est chargée pour cette séance, mais elle est trop lourde pour être mémorisée sur cet appareil.');
+    buildSetup();
+    if (missing.length) alertBox('Images à ajouter pour les repères : ' + missing.join(', '));
+  } catch (err) { alertBox('Lecture impossible : ' + err.message); }
+  e.target.value = '';
+};
+$('#fi').onchange = async e => {
+  for (const f of e.target.files) bank.images[f.name.replace(/\.[a-z]+$/i, '')] = await QCore.readImage(f);
+  store.set('bank', bank); refresh(); e.target.value = '';
+};
+function alertBox(t) { $('#count').textContent = t; }
+
+/* ---------- Partie ---------- */
+let G = null, timerId = null;
+const pickers = {};
+function nextQuestion(team) {
+  const lv = S.lv[team];
+  const key = lv;
+  if (!pickers[key] || !pickers[key].length) pickers[key] = QCore.shuffle(pool(lv));
+  return pickers[key].pop();
+}
+function startGame() {
+  const [c, r] = S.size.split('x').map(Number);
+  G = { cols: c, rows: r, cells: Array(c * r).fill(-1), turn: G ? 1 - G.first : 0, wins: G ? G.wins : [0, 0], state: 'question', q: null, ctl: null };
+  G.first = G.turn;
+  Object.keys(pickers).forEach(k => delete pickers[k]);
+  $('#setup').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#win').classList.add('hidden');
+  const b = $('#board'); b.innerHTML = '';
+  b.style.setProperty('--ar', c / r); b.style.gridTemplateColumns = `repeat(${c},1fr)`;
+  for (let i = 0; i < c * r; i++) { const d = document.createElement('button'); d.className = 'cell'; d.onclick = () => place(i); b.appendChild(d); }
+  [0, 1].forEach(i => { $('#pl' + i + ' .nm').textContent = S.names[i]; });
+  ask();
+}
+function setBanner(text) {
+  $('#banner .dot').style.background = `var(--t${G.turn})`;
+  $('#bantext').textContent = text;
+  [0, 1].forEach(i => { $('#pl' + i).classList.toggle('active', i === G.turn); $('#pl' + i + ' .w').textContent = G.wins[i] ? `${G.wins[i]} victoire${G.wins[i] > 1 ? 's' : ''}` : ''; });
+}
+function ask() {
+  G.state = 'question'; $('#board').classList.remove('placing');
+  $('#result').classList.add('hidden'); $('#skip').classList.remove('hidden');
+  G.q = nextQuestion(G.turn);
+  setBanner(`À ${S.names[G.turn]} de répondre`);
+  G.ctl = QCore.render($('#qcard'), G.q, { images: bank.images, mode: S.corr === 'auto' ? 'auto' : 'teacher', onAnswer: a => judge(QCore.check(G.q, a)) });
+  const act = $('#actions'); act.innerHTML = '';
+  if (S.corr === 'teacher') {
+    const show = btn('Afficher la réponse', 'soft', () => { G.ctl.reveal(); show.remove(); });
+    act.append(show, btn('✓ Juste', 'good', () => judge(true)), btn('✗ Faux', 'bad', () => judge(false)));
+  }
+  startTimer();
+}
+function btn(t, cls, fn) { const b = document.createElement('button'); b.textContent = t; b.className = cls; b.onclick = fn; return b; }
+function startTimer() {
+  clearInterval(timerId); const el = $('#timer');
+  if (!S.timer) { el.classList.add('hidden'); return; }
+  let left = S.timer; el.classList.remove('hidden', 'low'); el.textContent = left + ' s';
+  timerId = setInterval(() => {
+    left--; el.textContent = left + ' s'; el.classList.toggle('low', left <= 5);
+    if (left <= 0) { clearInterval(timerId); if (G.state === 'question') { G.ctl.lock(); judge(false, true); } }
+  }, 1000);
+}
+function judge(ok, timeout) {
+  if (G.state !== 'question') return;
+  clearInterval(timerId); $('#timer').classList.add('hidden');
+  G.ctl.reveal(); $('#skip').classList.add('hidden');
+  const r = $('#result'); r.classList.remove('hidden', 'ok', 'ko');
+  const act = $('#actions'); act.innerHTML = '';
+  if (ok) {
+    r.classList.add('ok'); r.textContent = 'Bonne réponse ! Choisis une case libre pour poser ton pion.'; QCore.confetti(90, 2000);
+    G.state = 'place'; $('#board').classList.add('placing');
+    setBanner(`${S.names[G.turn]} pose son pion`);
+  } else {
+    r.classList.add('ko'); r.textContent = (timeout ? 'Temps écoulé. ' : 'Mauvaise réponse. ') + `La main passe à ${S.names[1 - G.turn]}.`;
+    G.state = 'missed';
+    act.append(btn('Question suivante', '', () => { G.turn = 1 - G.turn; ask(); }));
+  }
+}
+function place(i) {
+  if (G.state !== 'place' || G.cells[i] !== -1) return;
+  G.cells[i] = G.turn;
+  const cell = $('#board').children[i]; cell.classList.add('p' + G.turn, 'drop');
+  const line = winLine(i);
+  if (line) {
+    line.forEach(k => $('#board').children[k].classList.add('win'));
+    G.state = 'over'; G.wins[G.turn]++;
+    setBanner(`${S.names[G.turn]} gagne !`);
+    setTimeout(() => QCore.confetti(260, 3500), 300);
+    setTimeout(() => { $('#wintitle').textContent = `${S.names[G.turn]} gagne !`; $('#wintext').textContent = `Score : ${S.names[0]} ${G.wins[0]} – ${G.wins[1]} ${S.names[1]}`; $('#win').classList.remove('hidden'); }, 900);
+    return;
+  }
+  if (!G.cells.includes(-1)) {
+    G.state = 'over'; setTimeout(() => { $('#wintitle').textContent = 'Match nul !'; $('#wintext').textContent = 'La grille est pleine.'; $('#win').classList.remove('hidden'); }, 600);
+    return;
+  }
+  G.turn = 1 - G.turn; ask();
+}
+function winLine(i) {
+  const { cols, rows, cells } = G, p = cells[i], x0 = i % cols, y0 = Math.floor(i / cols);
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+    const line = [i];
+    for (const s of [1, -1]) {
+      let x = x0 + dx * s, y = y0 + dy * s;
+      while (x >= 0 && x < cols && y >= 0 && y < rows && cells[y * cols + x] === p) { line.push(y * cols + x); x += dx * s; y += dy * s; }
+    }
+    if (line.length >= 4) return line;
+  }
+  return null;
+}
+$('#start').onclick = () => { G = null; startGame(); };
+$('#again').onclick = () => startGame();
+$('#back').onclick = $('#quit').onclick = () => { clearInterval(timerId); $('#win').classList.add('hidden'); $('#game').classList.add('hidden'); $('#setup').classList.remove('hidden'); };
+$('#skip').onclick = () => { if (G.state === 'question') { clearInterval(timerId); ask(); } };
+buildSetup();
+</script>
+</body>
+</html>
