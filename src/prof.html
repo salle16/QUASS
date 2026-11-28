@@ -105,6 +105,7 @@ button.pill:hover{background:rgba(255,255,255,.24)}
         </div>
       </div>
       <div class="card">
+        <div class="row" id="clsrow"><label>Classe</label><div class="seg" id="classe"></div></div>
         <div class="row"><label>Chapitres</label><div class="seg" id="chaps"></div></div>
         <div class="row"><label>Types</label><div class="seg" id="types"></div></div>
         <div class="row"><label>Niveau</label><div class="seg" id="lv"></div></div>
@@ -147,12 +148,13 @@ button.pill:hover{background:rgba(255,255,255,.24)}
 <script>/*AVATARS_JS*/</script>
 <script>/*CORE_JS*/</script>
 <script>
-const DEFAULT_BANK = /*DATA*/null;
+const BANKS = [].concat(/*DATA*/null || []); // une banque par classe (3e, 4e, 5e…)
 const $ = s => document.querySelector(s);
 const esc = QCore.esc;
 const store = { get(k, d) { try { const v = localStorage.getItem('quass.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('quass.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
-let bank = store.get('bank', null) || DEFAULT_BANK;
-const S = Object.assign({ chaps: [], types: Object.keys(QCore.TYPES), lv: 'all', nbq: 10, dur: 20 }, store.get('settings', {}));
+const S = Object.assign({ classe: BANKS[0].level, chaps: [], types: Object.keys(QCore.TYPES), lv: 'all', nbq: 10, dur: 20 }, store.get('settings', {}));
+const DEFAULT_BANK = () => BANKS.find(b => b.level === S.classe) || BANKS[0];
+let bank = store.get('bank', null) || DEFAULT_BANK();
 if (![15, 20].includes(S.dur)) S.dur = 20;
 S.types = S.types.filter(t => QCore.TYPES[t]); if (!S.types.length) S.types = Object.keys(QCore.TYPES);
 let players = [], locked = false;
@@ -244,6 +246,8 @@ function seg(id, opts, get, set, multi) {
 }
 const toggle = (a, v) => a.includes(v) ? (a.length > 1 ? a.filter(x => x !== v) : a) : [...a, v];
 function buildSetup() {
+  $('#clsrow').style.display = BANKS.length > 1 ? '' : 'none';
+  seg('#classe', BANKS.map(b => [b.level, b.level]), () => store.get('bank', null) ? '' : DEFAULT_BANK().level, v => { S.classe = v; try { localStorage.removeItem('quass.bank'); } catch (e) {} bank = DEFAULT_BANK(); S.chaps = []; buildSetup(); });
   const chaps = [...new Set(bank.questions.map(q => String(q.chap)))].sort();
   S.chaps = S.chaps.filter(c => chaps.includes(c)); if (!S.chaps.length) S.chaps = chaps.slice();
   seg('#chaps', chaps.map(c => [c, 'Chap. ' + c]), () => S.chaps, v => S.chaps = toggle(S.chaps, v), true);
@@ -255,12 +259,12 @@ function buildSetup() {
 }
 const pool = () => bank.questions.filter(q => S.chaps.includes(String(q.chap)) && S.types.includes(q.type) && (S.lv === 'all' || String(q.niveau) === S.lv));
 function refresh() {
-  ['#chaps', '#types', '#lv', '#nbq', '#dur'].forEach(i => $(i)._u());
+  ['#classe', '#chaps', '#types', '#lv', '#nbq', '#dur'].forEach(i => $(i)._u());
   const n = pool().length;
   $('#avail').textContent = `${n} questions disponibles avec ces réglages` + (S.nbq < 999 && n > S.nbq ? `, ${S.nbq} seront tirées au hasard.` : '.');
   $('#bankinfo').innerHTML = `Banque : <b>${esc(bank.name || '')}</b> (${bank.questions.length} questions). <button id="ldx">Charger un autre fichier .xlsx</button> · <button id="ldi">Ajouter des images</button>` + (store.get('bank', null) ? ' · <button id="rst">Banque d\'origine</button>' : '');
   $('#ldx').onclick = () => $('#fx').click(); $('#ldi').onclick = () => $('#fi').click();
-  if ($('#rst')) $('#rst').onclick = () => { try { localStorage.removeItem('quass.bank'); } catch (e) {} bank = DEFAULT_BANK; buildSetup(); };
+  if ($('#rst')) $('#rst').onclick = () => { try { localStorage.removeItem('quass.bank'); } catch (e) {} bank = DEFAULT_BANK(); buildSetup(); };
   store.set('settings', S); checkStart();
 }
 function checkStart() { $('#start').disabled = !players.length || !pool().length; }

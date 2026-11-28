@@ -1,6 +1,6 @@
 # Quass
 
-Quiz de classe en réseau pour iPad (type quiz à points), avec un puissance 4 à questions. Révisions de 3e, physique-chimie, chapitres 1 à 3.
+Quiz de classe en réseau pour iPad (type quiz à points), avec un puissance 4 à questions. Révisions de physique-chimie, chapitres 1 à 3, pour la 3e, la 4e et la 5e : l'écran professeur et le puissance 4 proposent le choix de la classe.
 
 ## Deux façons de l'utiliser
 
@@ -12,8 +12,8 @@ Le puissance 4 est servi à l'adresse `/puissance4`.
 
 ## Modifier les questions
 
-1. Modifier `banque/Banque_questions_3e_chap1-3.xlsx` (mode d'emploi dans l'onglet du même nom), et ajouter les images dans `banque/schemas/`.
-2. Reconstruire les pages : `node build.js banque/Banque_questions_3e_chap1-3.xlsx banque/schemas out`
+1. Modifier `banque/Banque_questions_<classe>_chap1-3.xlsx` (mode d'emploi dans l'onglet du même nom), et ajouter les images dans `banque/schemas_<classe>/` (`banque/schemas/` pour la 3e). Une nouvelle classe = un nouveau fichier `Banque_questions_<classe>_….xlsx`.
+2. Reconstruire les pages : `node build.js banque out`
    (le script écrit aussi les pages dans `server/web/` : copier ensuite `server/web/*.html` dans `web/`).
 3. Pousser sur GitHub : Render redéploie tout seul.
 

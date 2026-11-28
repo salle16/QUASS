@@ -103,6 +103,7 @@ h1{font-size:clamp(26px,4vw,40px);margin:4px 0 4px;display:flex;align-items:cent
     </div>
     <div class="card">
       <h2>Questions</h2>
+      <div class="row" id="clsrow"><label>Classe</label><div class="seg" id="classe"></div></div>
       <div class="row"><label>Chapitres</label><div class="seg" id="chaps"></div></div>
       <div class="row"><label>Types</label><div class="seg" id="types"></div></div>
     </div>
@@ -146,12 +147,13 @@ h1{font-size:clamp(26px,4vw,40px);margin:4px 0 4px;display:flex;align-items:cent
 <script>/*XLSX*/</script>
 <script>/*CORE_JS*/</script>
 <script>
-const DEFAULT_BANK = /*DATA*/null;
+const BANKS = [].concat(/*DATA*/null || []); // une banque par classe (3e, 4e, 5e…)
 const $ = s => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem('p4.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem('p4.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
-let bank = store.get('bank', null) || DEFAULT_BANK;
-const S = Object.assign({ mode: 'classe', names: ['Équipe rouge', 'Équipe jaune'], lv: ['all', 'all'], chaps: [], types: Object.keys(QCore.TYPES), corr: 'teacher', timer: 0, size: '7x6' }, store.get('settings', {}));
+const S = Object.assign({ classe: BANKS[0].level, mode: 'classe', names: ['Équipe rouge', 'Équipe jaune'], lv: ['all', 'all'], chaps: [], types: Object.keys(QCore.TYPES), corr: 'teacher', timer: 0, size: '7x6' }, store.get('settings', {}));
+const DEFAULT_BANK = () => BANKS.find(b => b.level === S.classe) || BANKS[0];
+let bank = store.get('bank', null) || DEFAULT_BANK();
 
 /* ---------- Réglages ---------- */
 function seg(id, opts, get, set, multi) {
@@ -165,6 +167,8 @@ function seg(id, opts, get, set, multi) {
 }
 const toggle = (arr, v) => arr.includes(v) ? (arr.length > 1 ? arr.filter(x => x !== v) : arr) : [...arr, v];
 function buildSetup() {
+  $('#clsrow').style.display = BANKS.length > 1 ? '' : 'none';
+  seg('#classe', BANKS.map(b => [b.level, b.level]), () => store.get('bank', null) ? '' : DEFAULT_BANK().level, v => { S.classe = v; try { localStorage.removeItem('p4.bank'); } catch (e) {} bank = DEFAULT_BANK(); S.chaps = []; buildSetup(); });
   const chaps = [...new Set(bank.questions.map(q => String(q.chap)))].sort();
   S.chaps = S.chaps.filter(c => chaps.includes(c)); if (!S.chaps.length) S.chaps = chaps.slice();
   $('#mode').querySelectorAll('button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; S.corr = S.mode === 'duo' ? 'auto' : 'teacher'; if (S.mode === 'duo' && S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; if (S.mode === 'classe' && S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; refresh(); });
@@ -183,7 +187,7 @@ function pool(level) {
   return bank.questions.filter(q => S.chaps.includes(String(q.chap)) && S.types.includes(q.type) && (level === 'all' || String(q.niveau) === level));
 }
 function refresh() {
-  ['#mode', '#chaps', '#types', '#lv0', '#lv1', '#corr', '#timerset', '#sizeset'].forEach(id => $(id)._upd && $(id)._upd());
+  ['#mode', '#classe', '#chaps', '#types', '#lv0', '#lv1', '#corr', '#timerset', '#sizeset'].forEach(id => $(id)._upd && $(id)._upd());
   [0, 1].forEach(i => { if (document.activeElement !== $('#n' + i)) $('#n' + i).value = S.names[i]; });
   $('#corrhelp').textContent = S.corr === 'auto'
     ? "Les élèves répondent sur l'écran et la correction est immédiate."
@@ -194,7 +198,7 @@ function refresh() {
   const nb = bank.questions.length;
   $('#bankinfo').innerHTML = `Banque : <b>${QCore.esc(bank.name || 'banque')}</b> (${nb} questions). <button id="ldx">Charger un autre fichier .xlsx</button> · <button id="ldi">Ajouter des images de schémas</button>` + (store.get('bank', null) ? ' · <button id="rst">Revenir à la banque d\'origine</button>' : '');
   $('#ldx').onclick = () => $('#fx').click(); $('#ldi').onclick = () => $('#fi').click();
-  if ($('#rst')) $('#rst').onclick = () => { try { localStorage.removeItem('p4.bank'); } catch (e) {} bank = DEFAULT_BANK; buildSetup(); };
+  if ($('#rst')) $('#rst').onclick = () => { try { localStorage.removeItem('p4.bank'); } catch (e) {} bank = DEFAULT_BANK(); buildSetup(); };
   store.set('settings', S);
 }
 $('#fx').onchange = async e => {
