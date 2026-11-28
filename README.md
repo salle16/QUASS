@@ -8,7 +8,7 @@ Quiz de classe en réseau pour iPad (type quiz à points), avec un puissance 4 �
 
 **En local** (sans internet, tout le monde sur le même Wi-Fi) : lancer `Quass-Windows.exe` sur le PC ou `Quass-Mac.command` sur le Mac. Pas de code de partie dans ce mode.
 
-Le puissance 4 est servi à l'adresse `/puissance4`.
+Le puissance 4 est servi à l'adresse `/puissance4` (classe entière, sur le PC) et `/puissance4?mode=duo` (duo sur iPad, avec `&chap=1` pour un seul chapitre).
 
 ## Modifier les questions
 

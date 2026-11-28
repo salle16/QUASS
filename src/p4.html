@@ -159,7 +159,8 @@ const S = Object.assign({ mode: 'classe', names: ['Équipe rouge', 'Équipe jaun
   // Un mode imposé par l'adresse masque le choix du mode (duo : correction automatique, sans choix)
   const hide = id => { const e = document.getElementById(id); if (e) e.style.display = 'none'; };
   if (p.get('mode') === 'duo') { S.mode = 'duo'; S.corr = 'auto'; if (S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; hide('modecard'); hide('corrcard'); }
-  if (p.get('mode') === 'classe') { S.mode = 'classe'; if (S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; hide('modecard'); }
+  // Sans ?mode=duo : classe entière seulement (PC de la classe, l'enseignant dirige)
+  else { S.mode = 'classe'; if (S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; hide('modecard'); }
 } catch (e) {} })();
 
 /* ---------- Réglages ---------- */
@@ -179,7 +180,8 @@ function buildSetup() {
   $('#mode').querySelectorAll('button').forEach(b => b.onclick = () => { S.mode = b.dataset.v; S.corr = S.mode === 'duo' ? 'auto' : 'teacher'; if (S.mode === 'duo' && S.names[0] === 'Équipe rouge') S.names = ['Joueur rouge', 'Joueur jaune']; if (S.mode === 'classe' && S.names[0] === 'Joueur rouge') S.names = ['Équipe rouge', 'Équipe jaune']; refresh(); });
   $('#mode')._upd = () => $('#mode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
   seg('#chaps', chaps.map(c => [c, 'Chap. ' + c]), () => S.chaps, v => S.chaps = toggle(S.chaps, v), true);
-  seg('#types', Object.entries(QCore.TYPES), () => S.types, v => S.types = toggle(S.types, v), true);
+  // En classe entière, pas de question « repère » : les élèves n'ont pas la souris
+  seg('#types', Object.entries(QCore.TYPES).filter(([t]) => !(S.mode === 'classe' && t === 'repere')), () => S.types, v => S.types = toggle(S.types, v), true);
   [0, 1].forEach(i => seg('#lv' + i, [['1', '1 · essentiel'], ['2', '2'], ['all', 'Mélangé']], () => S.lv[i], v => S.lv[i] = v));
   $('#corr').querySelectorAll('button').forEach(b => b.onclick = () => { S.corr = b.dataset.v; refresh(); });
   $('#corr')._upd = () => $('#corr').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.corr));
@@ -189,7 +191,7 @@ function buildSetup() {
   refresh();
 }
 function pool(level) {
-  return bank.questions.filter(q => S.chaps.includes(String(q.chap)) && S.types.includes(q.type) && (level === 'all' || String(q.niveau) === level));
+  return bank.questions.filter(q => S.chaps.includes(String(q.chap)) && S.types.includes(q.type) && !(S.mode === 'classe' && q.type === 'repere') && (level === 'all' || String(q.niveau) === level));
 }
 function refresh() {
   ['#mode', '#chaps', '#types', '#lv0', '#lv1', '#corr', '#timerset', '#sizeset'].forEach(id => $(id)._upd && $(id)._upd());
