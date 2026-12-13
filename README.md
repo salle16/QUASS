@@ -23,3 +23,7 @@ On peut aussi charger un autre fichier .xlsx directement depuis l'écran profess
 
 - Windows : `GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o Quass-Windows.exe .` (l'icône vient de `rsrc_windows_amd64.syso`)
 - Mac : `GOOS=darwin GOARCH=arm64` et `GOARCH=amd64`, binaires `mac/quass-arm64` et `mac/quass-x86_64` à côté de `outils/Quass-Mac.command`.
+
+## Licence
+
+© 2026 Frédérique Chesnais. Application distribuée sous **licence MIT** (voir `LICENSE`) : chacun peut l'utiliser, la copier, la modifier et la redistribuer, à condition de conserver la mention de copyright et de licence.
